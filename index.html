@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="theme-color" content="#175c49">
+<title>物販利益計算 エコリング版</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#f3f4f6;
+  color:#111827;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+.container{
+  max-width:600px;
+  margin:0 auto;
+  padding:18px;
+}
+
+h1{
+  text-align:center;
+  margin:8px 0 20px;
+  font-size:26px;
+}
+
+.card{
+  background:#fff;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:16px;
+  box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+
+h2{
+  font-size:18px;
+  margin:0 0 15px;
+}
+
+label{
+  display:block;
+  font-weight:600;
+  margin:12px 0 6px;
+}
+
+input{
+  width:100%;
+  padding:13px;
+  font-size:17px;
+  border:1px solid #d1d5db;
+  border-radius:10px;
+  outline:none;
+}
+
+input:focus{
+  border-color:#111827;
+}
+
+.result{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:11px 0;
+  border-bottom:1px solid #e5e7eb;
+}
+
+.result:last-child{
+  border-bottom:none;
+}
+
+.value{
+  font-weight:700;
+}
+
+.profit{
+  font-size:25px;
+  font-weight:800;
+}
+
+.positive{
+  color:#059669;
+}
+
+.negative{
+  color:#dc2626;
+}
+
+.target{
+  padding:13px;
+  margin:9px 0;
+  background:#f9fafb;
+  border-radius:10px;
+}
+
+.target-title{
+  font-weight:700;
+  margin-bottom:6px;
+}
+
+.small{
+  font-size:13px;
+  color:#6b7280;
+}
+
+.custom{
+  margin-top:15px;
+  padding-top:15px;
+  border-top:1px solid #e5e7eb;
+}
+
+.tax-box{
+  background:#f9fafb;
+  padding:13px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+.error{
+  color:#dc2626;
+  font-size:13px;
+  margin-top:7px;
+  min-height:18px;
+}
+
+footer{
+  text-align:center;
+  color:#6b7280;
+  font-size:12px;
+  padding:10px;
+}
+
+.compact-toggle{
+  display:block;
+  width:100%;
+  max-width:600px;
+  margin:0 auto 12px;
+  padding:10px 14px;
+  border:none;
+  border-radius:9px;
+  background:#111827;
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+
+.compact-toggle:hover{
+  opacity:.9;
+}
+
+body.compact-mode{
+  background:#fff;
+}
+
+body.compact-mode .container{
+  max-width:330px;
+  margin:0;
+  padding:8px;
+}
+
+body.compact-mode h1{
+  font-size:18px;
+  margin:4px 0 9px;
+}
+
+body.compact-mode .card{
+  border-radius:9px;
+  padding:9px;
+  margin-bottom:8px;
+  box-shadow:0 1px 5px rgba(0,0,0,.08);
+}
+
+body.compact-mode h2{
+  font-size:14px;
+  margin-bottom:8px;
+}
+
+body.compact-mode label{
+  font-size:12px;
+  margin:7px 0 3px;
+}
+
+body.compact-mode input{
+  padding:7px;
+  font-size:13px;
+  border-radius:6px;
+}
+
+body.compact-mode .result{
+  padding:5px 0;
+  font-size:12px;
+}
+
+body.compact-mode .value{
+  font-size:12px;
+}
+
+body.compact-mode .profit{
+  font-size:17px;
+}
+
+body.compact-mode .target{
+  padding:7px;
+  margin:5px 0;
+}
+
+body.compact-mode .target-title{
+  font-size:12px;
+  margin-bottom:3px;
+}
+
+body.compact-mode .small{
+  font-size:10px;
+}
+
+body.compact-mode .custom{
+  margin-top:8px;
+  padding-top:8px;
+}
+
+body.compact-mode .tax-box{
+  padding:7px;
+  margin-top:5px;
+  font-size:12px;
+}
+
+body.compact-mode footer{
+  font-size:9px;
+  padding:5px;
+}
+
+body.compact-mode .compact-toggle{
+  max-width:314px;
+  margin:0 8px 7px;
+  padding:7px 10px;
+  font-size:12px;
+}
+
+@media(max-width:600px){
+  .compact-toggle{
+    max-width:600px;
+  }
+}
+summary{cursor:pointer;font-weight:650}details{margin-top:16px}.primary{border:2px solid #047857;background:#ecfdf5}.primary strong:last-child{font-size:1.15em}input:invalid{border-color:#bc2727}.result{gap:8px;flex-wrap:wrap}body, body.compact-mode { background: #eef6f1; }
+h1 { color: #175c49; }
+.compact-toggle { background: #175c49; }
+input:focus { border-color: #175c49; }
+</style>
+</head>
+
+<body>
+
+<button id="compactToggle" class="compact-toggle" type="button">
+  🖥️ コンパクトモード
+</button>
+
+<div class="container">
+
+<h1>📦 物販利益計算 エコリング版</h1>
+
+
+<!-- ① 販売条件 -->
+<div class="card">
+
+<h2>① 販売条件を入力</h2>
+
+<label for="sale">
+  予想売値（税込）
+</label>
+
+<input
+  id="sale"
+  type="number"
+  inputmode="numeric"
+  min="0"
+  step="1"
+  placeholder="例：30000"
+>
+
+<label for="cost">
+  税抜落札価格
+</label>
+
+<input
+  id="cost"
+  type="number"
+  inputmode="numeric"
+  min="0"
+  step="1"
+  placeholder="例：18000"
+>
+
+<details id="settings"><summary>送料・入札単位の設定</summary><label for="incoming">仕入れ送料・梱包費（税込／1点）</label><input id="incoming" type="number" min="0" step="1" inputmode="numeric"><p class="small">ケース梱包費（税込253円）の配分を含む金額。負担なしは0円。</p><label for="unit">入札単位（円・任意）</label><input id="unit" type="number" min="1" step="1" inputmode="numeric"><label for="shipping">
+  発送送料
+</label>
+
+<input
+  id="shipping"
+  type="number"
+  inputmode="numeric"
+  min="0"
+  step="1"
+  placeholder="例：750"
+></details>
+
+</div>
+
+
+<!-- ② 利益計算 -->
+<div class="card">
+
+<h2>② 利益計算</h2><div class="result"><span>落札価格（税込）</span><strong id="item0"></strong></div><div class="result"><span>落札手数料（税込）</span><strong id="item1"></strong></div><div class="result"><span>仕入れ送料・梱包費</span><strong id="item2"></strong></div>
+
+<div class="result">
+  <span>販売価格</span>
+  <span class="value" id="saleResult">¥0</span>
+</div>
+
+<div class="result">
+  <span>販売手数料（10%）</span>
+  <span class="value" id="fee">¥0</span>
+</div>
+
+<div class="result">
+  <span>仕入れ総額（税込）</span>
+  <span class="value" id="costResult">¥0</span>
+</div>
+
+<div class="result">
+  <span>発送送料</span>
+  <span class="value" id="shippingResult">¥0</span>
+</div>
+
+<div class="result">
+  <span>想定利益</span>
+  <span class="profit" id="profit">¥0</span>
+</div>
+
+<div class="result">
+  <span>利益率</span>
+  <span class="profit" id="rate">0.0%</span>
+</div>
+
+</div>
+
+
+<!-- ③ 目標利益率 -->
+<div class="card">
+
+<h2>③ 目標利益率から入札上限を逆算</h2>
+
+
+<!-- 20% -->
+<div class="target">
+
+<div class="target-title">
+  利益率 20%
+</div>
+
+<div>
+  目標利益：
+  <strong id="profit20">¥0</strong>
+</div>
+
+<div>
+  <span class="limitLabel"></span>：
+  <strong id="cost20">¥0</strong>
+</div>
+
+
+
+</div>
+
+
+<!-- 25% -->
+<div class="target primary">
+
+<div class="target-title">
+  利益率 25%
+</div>
+
+<div>
+  目標利益：
+  <strong id="profit25">¥0</strong>
+</div>
+
+<div>
+  <span class="limitLabel"></span>：
+  <strong id="cost25">¥0</strong>
+</div>
+
+
+
+</div>
+
+
+<!-- 30% -->
+<div class="target">
+
+<div class="target-title">
+  利益率 30%
+</div>
+
+<div>
+  目標利益：
+  <strong id="profit30">¥0</strong>
+</div>
+
+<div>
+  <span class="limitLabel"></span>：
+  <strong id="cost30">¥0</strong>
+</div>
+
+
+
+</div>
+
+
+<!-- 任意利益率 -->
+<div class="custom">
+
+<label for="customRate">
+  任意の目標利益率（%）
+</label>
+
+<input
+  id="customRate"
+  type="number"
+  inputmode="decimal"
+  min="0"
+  max="100"
+  step="0.1"
+  placeholder="例：27"
+>
+
+<div id="customRateError" class="error"></div>
+
+<div class="target">
+
+<div>
+  目標利益：
+  <strong id="customProfit">¥0</strong>
+</div>
+
+<div>
+  <span class="limitLabel"></span>：
+  <strong id="customCost">¥0</strong>
+</div>
+
+
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ④ 目標利益から原価 -->
+<div class="card">
+
+<h2>④ 目標利益から入札上限を逆算</h2>
+
+<label for="targetProfit">
+  目標利益（円）
+</label>
+
+<input
+  id="targetProfit"
+  type="number"
+  inputmode="numeric"
+  min="0"
+  step="1"
+  placeholder="例：5000"
+>
+
+<div class="target">
+
+<div>
+  <span class="limitLabel"></span>：
+  <strong id="targetProfitCost">¥0</strong>
+</div>
+
+<div>
+  そのときの利益率：
+  <strong id="targetProfitRate">0.0%</strong>
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ⑤ 税込・税抜 -->
+<div class="card">
+
+<h2>⑤ 税込・税抜価格変換</h2>
+
+<label for="exPrice">
+  税抜価格
+</label>
+
+<input
+  id="exPrice"
+  type="number"
+  inputmode="numeric"
+  min="0"
+  step="1"
+  placeholder="例：20000"
+>
+
+<div class="tax-box">
+  税込価格：
+  <strong id="incResult">¥0</strong>
+</div>
+
+
+<label for="incPrice">
+  税込価格
+</label>
+
+<input
+  id="incPrice"
+  type="number"
+  inputmode="numeric"
+  min="0"
+  step="1"
+  placeholder="例：22000"
+>
+
+<div class="tax-box">
+  税抜価格：
+  <strong id="exResult">¥0</strong>
+</div>
+
+<div
+  class="small"
+  style="margin-top:10px;"
+>
+  ※消費税10%で計算。1円未満は切り上げ。
+</div>
+
+</div>
+
+
+<footer>落札代金の消費税は1点ごとに1円未満切り上げ（暫定）。<br>
+  物販利益計算 エコリング版ツール
+</footer>
+
+</div>
+
+
+<script>const $ = id => document.getElementById(id);
+const show = (id,value) => $(id).textContent=value;
+const yen = n => Number.isFinite(n) ? '¥'+Math.round(n).toLocaleString('ja-JP') : '—';
+const tiers=[[10000,550],[49999,1100],[99999,2200],[499999,4400],[999999,8800],[Infinity,11000]];
+const tax=p=>Math.ceil(p/10);
+const fee=p=>tiers.find(([end])=>p<=end)[1];
+const purchase=(p,incoming)=>p+tax(p)+fee(p)+incoming;
+// Profit in tenths of a yen preserves the original unrounded 10% selling fee.
+const profit10=(sale,p,incoming,shipping)=>9*sale-10*(purchase(p,incoming)+shipping);
+function limit(sale,incoming,shipping,step,required){
+  let low=0,high=Math.floor(sale/step);
+  while(low<high){
+    const mid=Math.ceil((low+high)/2);
+    if(profit10(sale,mid*step,incoming,shipping)*100>=required) low=mid;
+    else high=mid-1;
+  }
+  return low*step;
+}
+const prefix='buppan-profit-ecoring.';
+function read(id){try{return localStorage.getItem(prefix+id)}catch{return null}}
+function save(id,value){try{localStorage.setItem(prefix+id,value)}catch{}}
+const settings=['incoming','shipping','unit'];
+for(const id of settings) $(id).value=read(id)??'';
+$('settings').open=settings.slice(0,2).some(id=>!$(id).value);
+function compact(on){
+ document.body.classList.toggle('compact-mode',on);
+ $('compactToggle').textContent=on?'🖥️ 通常モードに戻す':'🖥️ コンパクトモード';
+}
+compact(read('compact')==='true');
+$('compactToggle').onclick=()=>{const on=!document.body.classList.contains('compact-mode');compact(on);save('compact',on)};
+function val(id){const el=$(id);return el.value && el.validity.valid?el.valueAsNumber:NaN}
+function render(){
+ const s=val('sale'),p=val('cost'),a=val('incoming'),b=val('shipping');
+ const u=$('unit').value===''&&!$('unit').validity.badInput?1:val('unit');
+ const bought=p>0, gain=bought?profit10(s,p,a,b)/10:NaN;
+ show('item0',yen(bought?p+tax(p):NaN));show('item1',yen(bought?fee(p):NaN));show('item2',yen(a));
+ show('saleResult',yen(s));show('fee',yen(s/10));show('shippingResult',yen(b));
+ show('costResult',yen(bought?purchase(p,a):NaN));show('profit',yen(gain));
+ show('rate',s>0&&Number.isFinite(gain)?(gain/s*100).toFixed(1)+'%':'—');
+ for(const id of ['profit','rate']) $(id).className='profit '+(gain<0?'negative':gain>=0?'positive':'');
+ for(const label of document.querySelectorAll('.limitLabel')) label.textContent=$('unit').value?'税抜入札上限額':'税抜参考上限（1円単位）';
+ function target(required,id){
+  if(!(s>0&&[a,b,u,required].every(Number.isFinite))){show(id,'—');return NaN}
+  const price=limit(s,a,b,u,required);
+  show(id,price?yen(price):'条件を満たす入札額なし');return price;
+ }
+ for(const [rate,pid,cid] of [[20,'profit20','cost20'],[25,'profit25','cost25'],[30,'profit30','cost30'],[val('customRate'),'customProfit','customCost']]){
+  const required=s*Math.round(rate*10);
+  show(pid,yen(required/1000));target(required,cid);
+ }
+ show('customRateError',$('customRate').validity.valid?'':'0〜100%を0.1%単位で入力してください。');
+ const price=target(val('targetProfit')*1000,'targetProfitCost');
+ show('targetProfitRate',price>0?(profit10(s,price,a,b)*10/s).toFixed(1)+'%':'—');
+ const ex=val('exPrice');show('incResult',yen(ex+tax(ex)));show('exResult',yen(Math.ceil(val('incPrice')*10/11)));
+}
+for(const el of document.querySelectorAll('input')){
+ if(el.id!=='customRate') el.max='1000000000000';
+ el.addEventListener('input',()=>{if(settings.includes(el.id)&&el.validity.valid)save(el.id,el.value);render()});
+}
+render();</script></body></html>
